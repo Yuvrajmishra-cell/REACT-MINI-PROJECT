@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { Users, Wifi, UserPlus, MessageCircle, Trash2 } from 'lucide-react';
 
 const RequestCard = ({ request, onAccept, onDecline }) => {
@@ -99,6 +100,7 @@ const FriendCard = ({ friend, onRemove, onMessage }) => {
 
 export default function FriendsPage() {
   const [activeTab, setActiveTab] = useState('all');
+  const navigate = useNavigate();
   const [requests, setRequests] = useState([
     { id: 1, name: "Jordan Smith", handle: "@jordansmith", mutual: 5, gradient: "from-blue-500 to-indigo-600", initials: "JS" },
     { id: 2, name: "Priya Sharma", handle: "@priyasharma", mutual: 3, gradient: "from-pink-500 to-rose-600", initials: "PS" },
@@ -243,7 +245,14 @@ export default function FriendsPage() {
                 key={friend.id} 
                 friend={friend} 
                 onRemove={handleRemoveFriend}
-                onMessage={() => {}}
+                onMessage={() => navigate('/messages', { 
+                  state: { 
+                    userId: friend.id, 
+                    name: friend.name, 
+                    initials: friend.initials, 
+                    gradient: friend.gradient 
+                  } 
+                })}
               />
             ))}
           </div>

@@ -1,4 +1,5 @@
 import { useState, useEffect, useMemo, useRef } from 'react';
+import { useLocation } from 'react-router-dom';
 import { 
   Send, 
   Smile, 
@@ -106,6 +107,7 @@ const DateDivider = ({ date }) => (
 );
 
 export default function MessagingInterface({ user }) {
+  const location = useLocation();
   const [activeChat, setActiveChat] = useState(null);
   const [inputMessage, setInputMessage] = useState('');
   const [isTyping, setIsTyping] = useState(false);
@@ -117,6 +119,45 @@ export default function MessagingInterface({ user }) {
     { id: 3, name: 'Kabir Sethi', initials: 'KS', gradient: 'from-emerald-500 to-teal-500', online: false, timestamp: '1h ago', lastMessage: 'Yo, free later?', unread: 0 },
     { id: 4, name: 'Naina Roy', initials: 'NR', gradient: 'from-orange-500 to-amber-500', online: true, timestamp: 'Yesterday', lastMessage: 'Hey, see you soon.', unread: 0 },
   ]);
+
+  useEffect(() => {
+    if (location.state?.userId) {
+      const { userId, name, initials, gradient } = location.state;
+      
+      setChats(prev => {
+        const existingChat = prev.find(c => c.id === userId);
+        if (existingChat) {
+          // If it exists, we just need to make it active (handled outside or by returning same state)
+          return prev;
+        }
+        
+        const newChat = {
+          id: userId,
+          name: name,
+          initials: initials || name.charAt(0).toUpperCase(),
+          gradient: gradient || 'from-purple-500 to-indigo-600',
+          online: true,
+          timestamp: 'Now',
+          lastMessage: 'Start a new conversation',
+          unread: 0
+        };
+        return [newChat, ...prev];
+      });
+
+      // Always try to set active chat (need to find it again because state hasn't updated yet)
+      // or use the incoming data to construct it
+      setActiveChat({
+        id: userId,
+        name: name,
+        initials: initials || name.charAt(0).toUpperCase(),
+        gradient: gradient || 'from-purple-500 to-indigo-600',
+        online: true,
+        timestamp: 'Now',
+        lastMessage: 'Start a new conversation',
+        unread: 0
+      });
+    }
+  }, [location.state]);
 
   const [messagesByChatId, setMessagesByChatId] = useState({
     1: [

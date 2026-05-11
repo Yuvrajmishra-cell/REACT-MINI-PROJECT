@@ -129,7 +129,7 @@ export default function App() {
           <Route path="/friends" element={<PageWrapper isLoading={isLoading} skeleton={<FriendCardSkeleton />}><FriendsPage /></PageWrapper>} />
           <Route path="/messages" element={<div className="pt-16">{isLoading ? <MessageSkeleton /> : <MessagingInterface user={user} onBack={() => {}} />}</div>} />
           <Route path="/notifications" element={<PageWrapper isLoading={isLoading} skeleton={<NotificationSkeleton />}><NotificationPanel notifications={notifications} setNotifications={setNotifications} onClose={() => {}} /></PageWrapper>} />
-          <Route path="/profile" element={<PageWrapper isLoading={isLoading} skeleton={<ProfileSkeleton />}><ProfilePage user={user} onUpdateUser={handleUpdateUser} postCount={myPostsCount} /></PageWrapper>} />
+          <Route path="/profile" element={<PageWrapper isLoading={isLoading} skeleton={<ProfileSkeleton />}><ProfilePage user={user} posts={posts} onUpdateUser={handleUpdateUser} postCount={myPostsCount} /></PageWrapper>} />
         </Routes>
       </main>
       {!isAuthPage && <MobileTabs unreadNotifications={unreadCount} unreadMessages={unreadMessages} />}

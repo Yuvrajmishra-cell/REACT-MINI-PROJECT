@@ -62,8 +62,9 @@ const Badge = ({ icon: Icon, name, description, unlocked, color }) => (
   </div>
 );
 
-export default function ProfilePage({ user: initialUser, onUpdateUser, postCount }) {
+export default function ProfilePage({ user: initialUser, posts = [], onUpdateUser, postCount }) {
   const [user, setUser] = useState(initialUser);
+  const userPosts = posts.filter(p => p.user.username === user.username);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isBioEditing, setIsBioEditing] = useState(false);
   const [tempBio, setTempBio] = useState(user.bio || "");
@@ -349,26 +350,38 @@ export default function ProfilePage({ user: initialUser, onUpdateUser, postCount
           </div>
           
           <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-6">
-            {dummyThumbnails.map((post) => (
+            {userPosts.length > 0 ? userPosts.map((post) => (
               <div key={post.id} className="aspect-square rounded-[2rem] overflow-hidden relative group cursor-pointer shadow-2xl transition-all duration-500 hover:scale-[1.05] hover:rotate-2">
-                <div className={`w-full h-full bg-gradient-to-br ${post.gradient} flex items-center justify-center group-hover:filter group-hover:brightness-125 transition-all duration-500`}>
-                  <Sparkles size={40} className="text-white/10 group-hover:text-white/20 transition-all duration-700 group-hover:scale-150" />
-                </div>
+                {post.image ? (
+                  <img src={post.image} alt="Post Content" className="w-full h-full object-cover group-hover:filter group-hover:brightness-125 transition-all duration-500" />
+                ) : (
+                  <div className={`w-full h-full bg-gradient-to-br ${user.gradient} flex items-center justify-center p-6 text-center group-hover:filter group-hover:brightness-125 transition-all duration-500`}>
+                    <p className="text-[10px] font-bold text-white/40 line-clamp-4 leading-relaxed">{post.content}</p>
+                  </div>
+                )}
                 <div className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-all duration-300 backdrop-blur-sm flex flex-col items-center justify-center gap-3">
                    <div className="flex items-center gap-2 font-black text-lg text-white">
                       <Heart size={20} fill="currentColor" className="text-accent-pink" /> {post.likes}
                    </div>
                    <div className="flex items-center gap-2 text-white/60 font-black text-[10px] uppercase tracking-widest">
-                      <Eye size={16} className="text-accent-cyan" /> {post.views}
+                      <Eye size={16} className="text-accent-cyan" /> {Math.floor(Math.random() * 500) + 100}
                    </div>
                 </div>
-                {post.type === 'image' && (
+                {post.image && (
                   <div className="absolute top-4 right-4 glass-card !rounded-xl !p-2 border-white/20">
                     <Camera size={14} className="text-white" />
                   </div>
                 )}
               </div>
-            ))}
+            )) : (
+              dummyThumbnails.map((post) => (
+                <div key={post.id} className="aspect-square rounded-[2rem] overflow-hidden relative group cursor-pointer shadow-2xl transition-all duration-500 hover:scale-[1.05] hover:rotate-2 opacity-40">
+                  <div className={`w-full h-full bg-gradient-to-br ${post.gradient} flex items-center justify-center group-hover:filter group-hover:brightness-125 transition-all duration-500`}>
+                    <Sparkles size={40} className="text-white/10 group-hover:text-white/20 transition-all duration-700 group-hover:scale-150" />
+                  </div>
+                </div>
+              ))
+            )}
           </div>
         </div>
       </div>
